@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Apothecary Lab</title>
+<title>Apothecary Lab PRO</title>
 <style>
   :root {
-    --bg-panel: rgba(20, 13, 9, 0.92);
+    --bg-panel: rgba(20, 13, 9, 0.94);
     --brass: #c59f59;
     --brass-light: #e7c98a;
     --brass-dim: #7b602f;
@@ -39,11 +39,11 @@
   .app {
     width: 100%;
     max-width: 420px;
-    background: linear-gradient(175deg, rgba(38, 26, 20, 0.95) 0%, rgba(19, 13, 10, 0.97) 100%);
+    background: linear-gradient(175deg, rgba(38, 26, 20, 0.96) 0%, rgba(19, 13, 10, 0.98) 100%);
     border: 1px solid var(--border);
     border-radius: 12px;
     padding: 12px 10px 16px;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.88);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
   }
 
   .header {
@@ -55,7 +55,7 @@
 
   .header h1 {
     margin: 0;
-    font-size: 1.1rem;
+    font-size: 1.15rem;
     letter-spacing: 2.5px;
     text-transform: uppercase;
     background: linear-gradient(180deg, #f5dfb0 0%, #c59f59 65%, #8a682d 100%);
@@ -104,7 +104,7 @@
   .ratio-solvent { height: 100%; width: 0%; background: linear-gradient(90deg, #5d7b8c, #99b8c9); transition: width 0.35s ease; }
   .ratio-legend { display: flex; justify-content: space-between; font-size: 0.62rem; color: var(--muted); margin-top: 4px; }
 
-  /* BENCH STAGE RIGHT ABOVE POUR CONTROLS */
+  /* BENCH STAGE */
   .stage {
     position: relative;
     height: 238px;
@@ -211,7 +211,7 @@
   .stat-value.alert { color: var(--danger); }
 
   .scent-card {
-    background: linear-gradient(160deg, rgba(44, 30, 20, 0.92), rgba(18, 12, 8, 0.95));
+    background: linear-gradient(160deg, rgba(44, 30, 20, 0.94), rgba(18, 12, 8, 0.96));
     border: 1px solid rgba(231, 201, 138, 0.45);
     border-radius: 9px;
     padding: 9px 10px;
@@ -224,7 +224,7 @@
   .scent-verdict.warn { background: rgba(224, 164, 70, 0.22); color: #f6dcab; }
   .scent-verdict.alert { background: rgba(217, 93, 74, 0.26); color: #ffd3cc; }
   .scent-body { font-size: 0.74rem; line-height: 1.4; color: var(--parchment); }
-  .scent-flags { margin-top: 5px; font-size: 0.69rem; color: #f4b3a6; }
+  .scent-flags { margin-top: 5px; font-size: 0.69rem; line-height: 1.4; color: #f2cf9e; }
 
   .chips { display: flex; gap: 5px; overflow-x: auto; padding: 7px 0 5px; scrollbar-width: none; }
   .chips::-webkit-scrollbar { display: none; }
@@ -253,7 +253,7 @@
 <body>
 <div class="app">
   <div class="header">
-    <h1>Apothecary Lab</h1>
+    <h1>Apothecary Lab PRO</h1>
     <p>100g Formulation Bench</p>
   </div>
 
@@ -276,7 +276,6 @@
     </div>
   </div>
 
-  <!-- STAGE RIGHT ABOVE POUR / MIX / RESET -->
   <div class="stage" id="stage">
     <div class="organ-bg"></div>
     <div class="pipette" id="pipette">
@@ -337,7 +336,7 @@
       <span class="scent-title">Honest Scent Readout</span>
       <span class="scent-verdict" id="scentVerdict">Unmixed</span>
     </div>
-    <div class="scent-body" id="scentBody">Add materials, top up alcohol if you want a spray, and hit Mix to judge how it actually smells.</div>
+    <div class="scent-body" id="scentBody">Add materials, top up alcohol if you want a spray, and hit Mix for an honest coach-style read on your blend.</div>
     <div class="scent-flags" id="scentFlags"></div>
   </div>
 
@@ -350,7 +349,7 @@
 
   <div class="panel">
     <label for="searchInput">Search Raw Materials (<span id="countLabel">0</span>)</label>
-    <input type="text" id="searchInput" placeholder="Search linalool, pinene, geosmin, hedione...">
+    <input type="text" id="searchInput" placeholder="Search linalool, pinene, geosmin, cedramber...">
     <div class="chips" id="chipBar"></div>
     <div class="catalog-list" id="catalogList"></div>
   </div>
@@ -373,43 +372,46 @@ const RAW_DATA = [
   ["Damascenone 10%", "Fruity", "#c75244", 0.65, null, "rose_ketones", 0.8, "heavy stewed plum/rose"],
   ["Beta-Damascone", "Fruity", "#c94b3b", 1.40, null, "rose_ketones", 0.15, "loud baked apple-rose"],
   ["Alpha-Damascone", "Fruity", "#cf5d48", 0.95, null, "rose_ketones", 0.2, "over-fruity rose ketone"],
+  ["Rose Oxide (High Cis)", "Fruity", "#d9887b", 1.85, null, null, 0.4, "screaming green metallic rose"],
+  ["Beta-Damascenone", "Fruity", "#c74f3e", 2.10, null, "rose_ketones", 0.05, "nuclear blackberry-tobacco rose"],
 
-  // Terpenes (Dedicated category)
-  ["Lemon Terpenes", "Terpenes", "#f1ea9b", 0.14, 2.0, null, 8.0, "harsh floor-cleaner lemon"],
+  // Terpenes & Terpene Isolates
+  ["Lemon Terpenes", "Terpenes", "#f1ea9b", 0.14, 2.0, null, 8.0, "sharp floor-cleaner lemon"],
   ["Orange Terpenes", "Terpenes", "#e9a849", 0.11, null, null, 12.0, "sticky peel-solvent blast"],
   ["Pine Terpenes", "Terpenes", "#6c8c58", 0.16, null, null, 8.0, "turpentine-heavy conifer"],
-  ["Alpha-Pinene", "Terpenes", "#7d9c69", 0.22, null, null, 6.0, "sharp chainsaw-pine resin"],
+  ["Alpha-Pinene", "Terpenes", "#7d9c69", 0.22, null, null, 6.0, "sharp pine resin"],
   ["Beta-Pinene", "Terpenes", "#85a373", 0.24, null, null, 6.0, "dry resinous needles"],
   ["D-Limonene", "Terpenes", "#f0e36d", 0.13, null, null, 15.0, "loud citrus-oil sheen"],
+  ["L-Limonene", "Terpenes", "#eBE59F", 0.18, null, null, 10.0, "fresh woody-citrus peel"],
   ["Myrcene", "Terpenes", "#b8c474", 0.25, null, null, 5.0, "green-mango/hoppy buzz"],
   ["Terpinolene", "Terpenes", "#c4d18a", 0.30, null, null, 4.0, "medicinal pine-lime bite"],
   ["Camphene", "Terpenes", "#8da17c", 0.28, null, null, 4.0, "camphoraceous locker-room"],
   ["Beta-Caryophyllene", "Terpenes", "#8a6d4b", 0.34, null, null, 6.0, "dry peppery wood-clove"],
   ["Sabinene", "Terpenes", "#9ab574", 0.38, null, null, 4.0, "peppery-citrus sap"],
-  ["Phellandrene", "Terpenes", "#97ab6e", 0.32, null, null, 5.0, "minty-peppery terpene"],
+  ["Alpha-Phellandrene", "Terpenes", "#97ab6e", 0.32, null, null, 5.0, "minty-peppery terpene"],
+  ["Beta-Phellandrene", "Terpenes", "#a1b47b", 0.35, null, null, 5.0, "herbal pine-citrus sharp"],
+  ["Delta-3-Carene", "Terpenes", "#89a471", 0.28, null, null, 4.0, "sweet lemon-pine wood"],
+  ["Gamma-Terpinene", "Terpenes", "#adc881", 0.31, null, null, 5.0, "spicy citrus oil"],
+  ["Alpha-Terpinene", "Terpenes", "#9bc27a", 0.32, null, null, 4.0, "woody-herbal citrus"],
+  ["Para-Cymene", "Terpenes", "#8eaf70", 0.26, null, null, 5.0, "chemical pine-gasoline note"],
+  ["Beta-Ocimene", "Terpenes", "#bde077", 0.65, null, null, 2.0, "fruity-herbal metallic green"],
+  ["Alpha-Ocimene", "Terpenes", "#b5db6f", 0.82, null, null, 1.5, "sweet herbal-balsam"],
+  ["Valencene", "Terpenes", "#c8d96b", 1.25, null, null, 5.0, "intense juicy orange skin"],
+  ["Bergamotene", "Terpenes", "#b3c95a", 0.95, null, null, 3.0, "peppery bergamot terpene"],
+  ["Humulene", "Terpenes", "#809c5d", 0.45, null, null, 6.0, "earthy hop-plant resin"],
+  ["Isoborneol", "Terpenes", "#abc490", 0.32, null, null, 5.0, "camphor-pine medicinal"],
+  ["Borneol", "Terpenes", "#b2cc97", 0.36, null, null, 5.0, "woody camphor blast"],
+  ["Fenchol", "Terpenes", "#91b373", 0.34, null, null, 5.0, "camphoraceous herbal pine"],
+  ["Terpineol Alpha", "Terpenes", "#bde0be", 0.18, null, null, 12.0, "laundry lye-pine"],
+  ["Terpinyl Acetate", "Terpenes", "#b3d6ba", 0.20, null, null, 10.0, "sweet herbal pine needle"],
+  ["Linalyl Acetate", "Terpenes/Floral", "#e3eae3", 0.24, null, null, null, null],
 
-  // Citrus & Aldehydes
-  ["Bergamot (Bergapten-Free)", "Citrus", "#e7d97a", 0.42, 17.0, null, null, null],
-  ["Bergamot Calabrian", "Citrus", "#e9dc7e", 0.48, 0.40, null, null, null],
-  ["Lemon Cold-Pressed", "Citrus", "#f0e36d", 0.22, 2.0, null, 6.0, "sharp lemon rind"],
-  ["Sweet Orange", "Citrus", "#e99a3c", 0.12, null, null, null, null],
-  ["Blood Orange", "Citrus", "#d65c2f", 0.24, null, null, null, null],
-  ["Mandarin Red", "Citrus", "#dc6d2c", 0.34, null, null, null, null],
-  ["Pink Grapefruit", "Citrus", "#ea927f", 0.26, 4.0, null, null, null],
-  ["Yuzu", "Citrus", "#e5d76b", 1.45, null, null, null, null],
-  ["Lime Distilled", "Citrus", "#b6d16a", 0.22, null, null, null, null],
-  ["Lime Cold-Pressed", "Citrus", "#9bbf4f", 0.28, 0.70, null, null, null],
-  ["Petitgrain Bigarade", "Citrus", "#92ab52", 0.30, null, null, null, null],
-  ["Neroli Tunisian", "Citrus", "#e3d49d", 3.90, null, null, null, null],
-  ["Aldehyde C-8 Octanal", "Citrus", "#dce6ec", 0.22, null, null, 1.5, "waxy orange-peel glare"],
-  ["Aldehyde C-10 Decanal", "Citrus", "#d9e3e8", 0.20, null, null, 1.5, "soapy peel-aldehyde"],
-  ["Aldehyde C-11 Undecylenic", "Citrus", "#d8e4ea", 0.22, 0.50, null, 1.0, "waxy laundry-sheet snap"],
-  ["Aldehyde C-12 MNA", "Citrus", "#d6dfe6", 0.25, null, null, 1.2, "metallic ambergris-soap"],
-
-  // Florals & Aroma Chemicals (incl. Linalool, Dihydrolinalool, Hedione, Helional)
+  // Florals & Alcohols / Muguet / Fresh
   ["Linalool", "Floral", "#e5e9e4", 0.14, null, null, 16.0, "airy lavender-coriander haze"],
   ["Dihydrolinalool", "Floral", "#e3eae6", 0.16, null, null, 18.0, "clean floral-citrus lift"],
+  ["Tetrahydrolinalool", "Floral", "#e8ebe7", 0.18, null, null, 20.0, "smooth woody-lavender alcohol"],
   ["Dihydromyrcenol", "Fresh", "#dce8ee", 0.14, null, null, 22.0, "loud fresh-shower lime"],
+  ["Tetrahydromyrcenol", "Fresh", "#dfeaec", 0.16, null, null, 20.0, "milder clean citrus-fresh"],
   ["Dimetol", "Fresh", "#dfe9ed", 0.26, null, null, 12.0, "bright citrus-floral snap"],
   ["Hedione", "Floral", "#e7ecd8", 0.24, null, null, null, null],
   ["Hedione HC", "Floral", "#e9eee0", 0.48, null, null, null, null],
@@ -420,9 +422,18 @@ const RAW_DATA = [
   ["Florosa", "Floral", "#e5ece7", 0.30, null, null, null, null],
   ["Floralozone", "Fresh", "#d9e7ec", 0.44, null, null, 1.5, "ozone-bleach sparkle"],
   ["Z-11 (cis-Jasmone / Leaf)", "Fresh", "#c8d9b8", 0.38, null, null, 3.0, "crushed wet stem"],
+  ["Lilyflore", "Floral", "#dedfdb", 1.80, null, null, 2.0, "powdery white-lily glare"],
+  ["Lyral (Synth/Replacer)", "Floral", "#e5e8e4", 0.32, 0.20, null, 1.0, "soapy lily-of-the-valley"],
+  ["Lilial (Replacer)", "Floral", "#e6eae5", 0.28, null, null, 1.0, "warm watery muguet"],
+  ["Cyclamen Aldehyde", "Floral", "#ebd8bf", 0.36, 0.50, null, 0.8, "green-watery melon florals"],
+  ["Melonal", "Fresh", "#dcf0e2", 0.45, null, null, 0.5, "sharp green watermelon rind"],
+  ["Calone 10%", "Fresh", "#cce0eb", 0.48, null, null, 3.0, "marine oyster-shell brine"],
+  ["Ultrazur", "Fresh", "#b5d8ec", 1.95, null, null, 1.0, "airy sea-breeze metallic"],
   ["Rose Damascena Abs", "Floral", "#8f2436", 5.50, 0.50, null, null, null],
   ["Rose Otto Bulgarian", "Floral", "#c97987", 18.50, 0.50, null, null, null],
+  ["Rose Centifolia Abs", "Floral", "#a8394c", 6.20, 0.50, null, null, null],
   ["Jasmine Sambac Abs", "Floral", "#c97a2b", 4.80, 3.80, null, null, null],
+  ["Jasmine Grandiflorum Abs", "Floral", "#b86d2a", 5.20, 3.80, null, null, null],
   ["Ylang-Ylang Extra", "Floral", "#e0c655", 0.68, 0.80, null, 3.5, "banana-rubber floral"],
   ["Tuberose Abs", "Floral", "#c79f6a", 6.80, 0.40, null, null, null],
   ["Lavender Maillette", "Floral", "#7f6ea8", 0.28, null, null, null, null],
@@ -431,75 +442,137 @@ const RAW_DATA = [
   ["Violet Leaf Abs", "Floral", "#2b4f2b", 3.80, 0.01, null, 0.2, "green cucumber-cut grass"],
   ["Iralia", "Floral", "#d9cfb8", 0.45, 6.80, null, null, null],
   ["Isoraldeine 95", "Floral", "#dcd3c0", 0.28, 6.80, null, null, null],
+  ["Alpha-Isomethyl Ionone", "Floral", "#dbd4c4", 0.26, 6.80, null, null, null],
+  ["Methyl Ionone Gamma", "Floral", "#ded7c6", 0.25, 6.80, null, null, null],
+  ["Beta-Ionone", "Floral", "#dfd3b8", 0.32, null, null, null, null],
+  ["Alpha-Ionone", "Floral", "#e1d4b6", 0.34, null, null, null, null],
+  ["Methyl Naphthyl Ketone", "Floral", "#e8dbbd", 0.30, null, null, 2.0, "sweet orange-blossom candy"],
+  ["Aurantiol", "Floral", "#e6da9c", 0.58, null, null, 4.0, "sweet grape-neroli Schiff base"],
   ["Hydroxycitronellal", "Floral", "#dde5dc", 0.20, 1.20, null, null, null],
   ["Phenylethyl Alcohol", "Floral", "#e6dfe2", 0.14, null, null, null, null],
   ["Citronellol", "Floral", "#e8dce0", 0.16, null, null, null, null],
+  ["Geraniol", "Floral", "#e5d7cf", 0.18, null, null, null, null],
+  ["Nerol", "Floral", "#e3dacf", 0.35, null, null, null, null],
+  ["Geranyl Acetate", "Floral", "#e2dac0", 0.22, null, null, null, null],
+  ["Neryl Acetate", "Floral", "#ddd3b9", 0.38, null, null, null, null],
+  ["Citronellyl Acetate", "Floral", "#e0dad0", 0.25, null, null, null, null],
+  ["Phenylethyl Acetate", "Floral", "#e8e0da", 0.22, null, null, null, null],
   ["Benzyl Salicylate", "Floral", "#eae5d8", 0.12, null, null, null, null],
+  ["Hexyl Salicylate", "Floral", "#eae8dd", 0.14, null, null, null, null],
+  ["Amyl Salicylate", "Floral", "#e9ece0", 0.16, null, null, null, null],
+  ["Benzyl Acetate", "Floral", "#ede9e2", 0.12, null, null, null, null],
   ["Benzyl Alcohol", "Floral", "#eae8e4", 0.10, 5.0, null, null, null],
   ["Indole 10%", "Floral", "#8b4a2b", 0.32, null, null, 1.5, "mothball/animalic jasmine"],
+  ["Methyl Anthranilate", "Floral", "#e8d6b5", 0.22, null, null, null, null],
+  ["Cis-Jasmone", "Floral", "#d9b86c", 1.10, null, null, null, null],
 
   // Earthy / Geosmin
   ["Geosmin (0.1% in EtOH)", "Earth", "#59634d", 0.90, null, null, 0.35, "straight wet-basement / beet-dirt overload"],
-  ["Geosmin (Pure Trace)", "Earth", "#4c5442", 14.00, null, null, 0.04, "nuclear rain-mud overdose"],
+  ["Geosmin (Pure Trace)", "Earth", "#4c5442", 14.00, null, null, 0.04, "intense rain-mud overdose"],
+  ["1-Octen-3-ol", "Earth", "#849e7b", 1.10, null, null, 0.5, "mushroom cave floor"],
   ["Patchouli Dark", "Earth", "#52321b", 0.34, null, null, 16.0, "heavy cellar patchouli"],
   ["Patchouli Heart", "Earth", "#6b4322", 0.58, null, null, null, null],
   ["Vetiver Haiti", "Earth", "#5e4b2b", 0.68, null, null, 14.0, "smoky roots"],
+  ["Vetiver Java", "Earth", "#4a3c22", 0.62, null, null, 12.0, "dark tarry damp roots"],
   ["Oakmoss Abs (IFRA)", "Earth", "#2e3d21", 1.80, 0.10, null, null, null],
   ["Evernyl", "Earth", "#d6d9cf", 0.42, 0.10, null, null, null],
   ["Veramoss", "Earth", "#cfd5c8", 0.54, 0.10, null, null, null],
+  ["Treemoss Abs", "Earth", "#384729", 1.45, 0.10, null, null, null],
 
-  // Woods & Resins
+  // Woods & Resins & Captives
   ["Virginia Cedarwood", "Wood", "#8a5a32", 0.16, null, null, 28.0, "pencil-shavings dry-out"],
   ["Atlas Cedarwood", "Wood", "#966435", 0.20, null, null, null, null],
+  ["Texas Cedarwood", "Wood", "#83542d", 0.15, null, null, null, null],
   ["Sandalwood Australian", "Wood", "#c49f68", 2.60, null, null, null, null],
+  ["Sandalwood Mysore", "Wood", "#c79e5e", 7.20, null, null, null, null],
   ["Hindinol", "Wood", "#d2c0a1", 0.85, null, null, null, null],
-  ["Javanol", "Wood", "#cfc0a4", 4.50, null, null, 2.5, "nuclear creamy sandalwood"],
+  ["Javanol", "Wood", "#cfc0a4", 4.50, null, null, 2.5, "super creamy sandalwood"],
   ["Ebanol", "Wood", "#d3c4a9", 0.72, null, null, null, null],
   ["Bacdanol", "Wood", "#cec0a6", 0.42, null, null, null, null],
+  ["Polysantol", "Wood", "#d6c8ad", 0.65, null, null, null, null],
+  ["Brahmanol", "Wood", "#cdc0a8", 0.88, null, null, null, null],
+  ["Fandanol", "Wood", "#d4c7b0", 0.75, null, null, null, null],
   ["Iso E Super", "Wood", "#d9e0e3", 0.18, 21.4, null, null, null],
   ["Orbitone T", "Wood", "#d4dcdf", 0.22, 21.4, null, null, null],
+  ["Timbersilk", "Wood", "#d7dee0", 0.24, 21.4, null, null, null],
   ["Sylvamber", "Wood", "#d2d9dc", 0.34, null, null, null, null],
-  ["Akigalawood", "Wood", "#8b6d54", 0.88, null, null, 6.0, "peppery patchouli-wood punch"],
+  ["Koavone", "Wood", "#dadfe2", 0.28, null, null, null, null],
+  ["Isolongifolanone", "Wood", "#d6dadc", 0.45, null, null, 5.0, "dry cedar-amber blast"],
+  ["Cedramber", "Wood", "#c9d8df", 0.85, null, null, 10.0, "cedar-ambergris dry dust"],
+  ["Vertofix Coeur", "Wood", "#b8a68e", 0.22, null, null, null, null],
+  ["Methyl Cedryl Ketone", "Wood", "#bfae96", 0.20, null, null, null, null],
   ["Cashmeran", "Wood", "#cfc8be", 0.46, null, null, 5.0, "musky-pine sweater"],
   ["Trimofix", "Wood", "#cbc2b5", 0.36, null, null, null, null],
+  ["Akigalawood", "Wood", "#8b6d54", 0.88, null, null, 6.0, "peppery patchouli-wood punch"],
+  ["Karmaflor", "Wood", "#9ca8a1", 1.65, null, null, 3.0, "metallic woody floral amber"],
   ["Oud Accord", "Wood", "#382112", 4.20, null, null, 12.0, "barnyard-heavy oud"],
+  ["Guaiacwood", "Wood", "#8d6d48", 0.28, null, null, 10.0, "smoky tar campfire"],
+  ["Norlimbanol", "Wood", "#d8d1c5", 0.95, null, null, 1.5, "aggressive dry amber-bones"],
+  ["Karanal", "Wood", "#cbd1d4", 1.45, null, null, 1.0, "piercing woody amber glare"],
+  ["Ambermax", "Wood", "#d1dadf", 1.80, null, null, 0.8, "intense amber-wood punch"],
+  ["Z11 / Clearwood", "Wood", "#c9bfa8", 0.32, null, null, null, null],
+  ["Frankincense Serrata", "Wood", "#c9b47f", 0.52, null, null, null, null],
   ["Frankincense Resinoid", "Wood", "#8e5d2c", 1.10, null, null, null, null],
   ["Myrrh EO", "Wood", "#7d4a26", 0.95, null, null, null, null],
   ["Labdanum Abs", "Wood", "#472213", 1.25, null, null, null, null],
+  ["Cistus Oil", "Wood", "#6e4420", 0.65, null, null, null, null],
   ["Benzoin Siam Resinoid", "Wood", "#7a3e1d", 0.48, null, null, null, null],
   ["Styrax Absolute", "Wood", "#3d2619", 0.90, 0.55, null, null, null],
+  ["Peru Balsam", "Wood", "#4a2514", 0.66, 0.40, null, null, null],
 
   // Musks & Amber
   ["Ambroxan", "Musk/Amber", "#e2e6e8", 0.75, null, null, null, null],
   ["Ambrofix", "Musk/Amber", "#dfe5e8", 0.86, null, null, null, null],
   ["Ambrox Super", "Musk/Amber", "#dfe4e7", 0.92, null, null, null, null],
+  ["Cetalox", "Musk/Amber", "#e3e7e9", 0.88, null, null, null, null],
   ["Ambrocenide", "Musk/Amber", "#dce2e6", 1.35, null, null, 2.0, "piercing amber-wood glare"],
+  ["Cetalox Levo", "Musk/Amber", "#e5e9ea", 1.45, null, null, null, null],
+  ["Ambrettolide", "Musk/Amber", "#e6e8ea", 0.68, null, null, null, null],
   ["Habanolide", "Musk/Amber", "#e4e8eb", 0.34, null, null, null, null],
   ["Ethylene Brassylate", "Musk/Amber", "#e8eaec", 0.16, null, null, null, null],
   ["Velvione", "Musk/Amber", "#e2e7ea", 0.78, null, null, null, null],
   ["Galaxolide 50%", "Musk/Amber", "#e8ebed", 0.18, null, null, null, null],
   ["Exaltolide", "Musk/Amber", "#e7e9eb", 0.95, null, null, null, null],
+  ["Helvetolide", "Musk/Amber", "#e6e8e9", 0.62, null, null, null, null],
   ["Romandolide", "Musk/Amber", "#e5e7e9", 0.42, null, null, null, null],
+  ["Muscenone", "Musk/Amber", "#e8eaed", 1.15, null, null, null, null],
+  ["Tonalid", "Musk/Amber", "#eaecee", 0.28, null, null, null, null],
+  ["Celestolide", "Musk/Amber", "#e9eded", 0.36, null, null, null, null],
 
-  // Gourmand, Spices & Bases
-  ["Vanilla Abs Madagascar", "Gourmand", "#3a1d10", 4.90, null, null, null, null],
-  ["Vanilla Resinoid", "Gourmand", "#4a2513", 1.80, null, null, null, null],
-  ["Ethyl Maltol", "Gourmand", "#eddcd8", 0.22, null, null, 3.0, "cotton-candy overdose"],
-  ["Tonka Bean Abs", "Gourmand", "#593119", 1.95, 1.0, null, null, null],
-  ["Coumarin", "Gourmand", "#dfd9c6", 0.18, 1.60, null, null, null],
-  ["Saffron Resinoid", "Gourmand", "#9e3018", 6.50, null, null, null, null],
-  ["Cardamom CO2", "Spice", "#b8ad6c", 1.45, null, null, null, null],
-  ["Pink Pepper CO2", "Spice", "#b36252", 1.35, null, null, null, null],
-  ["Eugenol", "Spice", "#d9be7a", 0.18, 2.50, null, null, null],
-  ["Cinnamon Bark", "Spice", "#873b1d", 0.74, 0.05, null, null, null],
-  ["Better Chypre Base", "Base", "#6e5835", 0.62, null, null, null, null],
-  ["Fougère Base", "Base", "#5f6e49", 0.54, null, null, null, null],
-  ["Paradise Molecule", "Base", "#dfe3dc", 0.46, null, null, null, null],
+  // Citrus & Aldehydes
+  ["Bergamot (Bergapten-Free)", "Citrus", "#e7d97a", 0.42, 17.0, null, null, null],
+  ["Bergamot Calabrian", "Citrus", "#e9dc7e", 0.48, 0.40, null, null, null],
+  ["Lemon Cold-Pressed", "Citrus", "#f0e36d", 0.22, 2.0, null, 6.0, "sharp lemon rind"],
+  ["Sweet Orange", "Citrus", "#e99a3c", 0.12, null, null, null, null],
+  ["Blood Orange", "Citrus", "#d65c2f", 0.24, null, null, null, null],
+  ["Bitter Orange", "Citrus", "#df7d2e", 0.26, null, null, null, null],
+  ["Mandarin Red", "Citrus", "#dc6d2c", 0.34, null, null, null, null],
+  ["Mandarin Green", "Citrus", "#88a846", 0.36, null, null, null, null],
+  ["Tangerine", "Citrus", "#e5842c", 0.20, null, null, null, null],
+  ["Pink Grapefruit", "Citrus", "#ea927f", 0.26, 4.0, null, null, null],
+  ["White Grapefruit", "Citrus", "#ebe0a8", 0.28, null, null, null, null],
+  ["Yuzu", "Citrus", "#e5d76b", 1.45, null, null, null, null],
+  ["Lime Distilled", "Citrus", "#b6d16a", 0.22, null, null, null, null],
+  ["Lime Cold-Pressed", "Citrus", "#9bbf4f", 0.28, 0.70, null, null, null],
+  ["Petitgrain Bigarade", "Citrus", "#92ab52", 0.30, null, null, null, null],
+  ["Neroli Tunisian", "Citrus", "#e3d49d", 3.90, null, null, null, null],
+  ["Litsea Cubeba", "Citrus", "#ece08f", 0.18, null, null, null, null],
+  ["Aldehyde C-8 Octanal", "Citrus", "#dce6ec", 0.22, null, null, 1.5, "waxy orange-peel glare"],
+  ["Aldehyde C-9 Nonanal", "Citrus", "#dfe7eb", 0.20, null, null, 1.5, "waxy fatty peel"],
+  ["Aldehyde C-10 Decanal", "Citrus", "#d9e3e8", 0.20, null, null, 1.5, "soapy peel-aldehyde"],
+  ["Aldehyde C-11 Undecylenic", "Citrus", "#d8e4ea", 0.22, 0.50, null, 1.0, "waxy laundry-sheet snap"],
+  ["Aldehyde C-11 MNA", "Citrus", "#d7e3ea", 0.65, null, null, 0.5, "metallic waxy orange"],
+  ["Aldehyde C-11 MOA", "Citrus", "#d9e4eb", 0.42, null, null, 0.8, "fatty citrus-melon"],
+  ["Aldehyde C-12 Lauric", "Citrus", "#d9e2e8", 0.22, null, null, 1.0, "waxy soapy candle"],
+  ["Aldehyde C-12 MNA", "Citrus", "#d6dfe6", 0.25, null, null, 1.2, "metallic ambergris-soap"],
+  ["Aldehyde C-14 (Peach)", "Fruity", "#e6b073", 0.26, null, null, 2.0, "overripe oily peach skin"],
+  ["Aldehyde C-16 (Strawberry)", "Fruity", "#eab29a", 0.28, null, null, 3.0, "artificial strawberry candy"],
+  ["Aldehyde C-18 (Coconut)", "Fruity", "#ebe3d5", 0.24, null, null, 4.0, "heavy creamy coconut"],
+  ["Triplal / Cyclal C", "Fresh", "#b9d4b0", 0.44, null, null, 1.5, "sharp green cut grass"],
+  ["Ligustral / Vertocitral", "Fresh", "#b5d1ad", 0.38, null, null, 1.5, "sharp green leaf"],
 
-  // Solvents
-  ["Perfumer's Alcohol (SDA 40B)", "Solvent", "#eef2f4", 0.03, null, null, null, null],
-  ["DPG (Dipropylene Glycol)", "Solvent", "#e6eaec", 0.04, null, null, null, null],
-  ["IPM (Isopropyl Myristate)", "Solvent", "#eaece8", 0.05, null, null, null, null]
+  // Solvent
+  ["Perfumer's Alcohol (190°)", "Solvent", "#e8f1f5", 0.04, null, null, null, null]
 ];
 
 const CATALOG = RAW_DATA.map(([name, category, tint, price, ifraMaxPct, groupKey, overdosePct, overdoseNote], id) => ({
@@ -583,30 +656,50 @@ function buildHonestScentReport() {
   const facetText = topFacets.length ? topFacets.join(" + ") : "straight solvent";
 
   const flags = [];
+  let needsAdjustment = false;
+
   for (const [name, active] of matActive.entries()) {
     const meta = CATALOG.find(c => c.name === name);
     const pct = (active / total) * 100;
-    if (meta && meta.overdosePct != null && pct > meta.overdosePct) {
-      flags.push(`Ooh, ${name} is at ${pct.toFixed(2)}% — pretty much a ${meta.overdoseNote}.`);
+    const n = name.toLowerCase();
+
+    if (n.includes("pinene") && (active >= 15 || (meta && meta.overdosePct != null && pct > meta.overdosePct))) {
+      needsAdjustment = true;
+      flags.push(`Heads up on ${name} (${active.toFixed(1)}g): right now it's coming in like a fresh-cut Christmas tree hogging the living room. If you want the other notes to shine too, try dialing it back under ${meta && meta.overdosePct ? meta.overdosePct : 6}%—or cushion it with Hedione or soft musks.`);
+    } else if (n.includes("geosmin") && (meta && meta.overdosePct != null && pct > meta.overdosePct)) {
+      needsAdjustment = true;
+      flags.push(`Fun experiment with ${name}, though at ${pct.toFixed(2)}% it's leaning heavily into "freshly dug garden after a storm." A trace goes a long way here—try stepping it down to a 0.1% dilution so it reads like cool rain instead of straight soil.`);
+    } else if ((n.includes("damascenone") || n.includes("damascone") || n.includes("rose oxide")) && (meta && meta.overdosePct != null && pct > meta.overdosePct)) {
+      needsAdjustment = true;
+      flags.push(`Bold move with ${name} (${pct.toFixed(2)}%)! It's like turning the jammy-fruit amplifier up to 11. Dropping it back a notch will let the floral heart breathe instead of taking over the room.`);
+    } else if (n.includes("indole") && (meta && meta.overdosePct != null && pct > meta.overdosePct)) {
+      needsAdjustment = true;
+      flags.push(`You've got serious presence from ${name} (${pct.toFixed(2)}%)—it's a little like a vintage jasmine bouquet right at peak bloom. Pulling it back slightly usually keeps the richness while making the blend easier to wear.`);
+    } else if (active >= 25 && (!meta || meta.category !== "Solvent")) {
+      needsAdjustment = true;
+      flags.push(`That's a hefty pour of ${name} (${active.toFixed(1)}g), so it's acting as the main star and pushing the supporting cast backstage. Totally fine if you're building a solo study—otherwise trim it down so your accents can come through.`);
+    } else if (meta && meta.overdosePct != null && pct > meta.overdosePct) {
+      needsAdjustment = true;
+      flags.push(`Quick note: ${name} is sitting high at ${pct.toFixed(2)}%, which can tip it toward ${meta.overdoseNote}. You're close—backing it off a bit will smooth out the edges.`);
     }
   }
 
   const ifra = evaluateIfra();
   for (const v of ifra.violations) {
-    flags.push(`IFRA Cat. 4 overage: ${v.name} is ${v.pct.toFixed(3)}% (cap ${v.max}%).`);
+    flags.push(`IFRA Cat. 4 check: ${v.name} is at ${v.pct.toFixed(3)}% (cap is ${v.max}%). Just lower the dose or dilute the batch to keep it skin-safe.`);
   }
 
   const hasGeosmin = [...matActive.keys()].some(n => n.toLowerCase().includes("geosmin"));
-  let summary = `Smells like a ${ratio.tier} leaning ${facetText} (${ratio.extractPct.toFixed(1)}% active).`;
+  let summary = `Nice start—this reads like a ${ratio.tier} leaning ${facetText} (${ratio.extractPct.toFixed(1)}% active extract).`;
   if (hasGeosmin && !flags.some(f => f.toLowerCase().includes("geosmin"))) {
-    summary += " Definite damp-soil/geosmin whisper underneath.";
+    summary += " There's a subtle, cool damp-earth nuance tucked nicely underneath.";
   }
   if (!hasAlcohol && total >= 10) {
-    summary += " No perfumer's alcohol yet—wearing closer to an oil/balm.";
+    summary += " Right now it's undiluted, so it'll wear closer to a concentrated oil. Top up with Perfumer's Alcohol if you'd like to test it as a spray.";
   }
 
-  const verdict = ifra.violations.length ? "Overdosed / IFRA" : flags.length ? "Loud / Watch Out" : "Balanced";
-  const level = ifra.violations.length ? "alert" : flags.length ? "warn" : "";
+  const verdict = ifra.violations.length ? "Adjust for IFRA" : needsAdjustment ? "Needs Tweaking" : "Well Balanced";
+  const level = ifra.violations.length ? "alert" : needsAdjustment ? "warn" : "";
   return { verdict, level, summary, flags };
 }
 
@@ -615,7 +708,7 @@ function renderScentCard(force = false) {
   if (!state.layers.length) {
     cardVerdict.textContent = "Unmixed";
     cardVerdict.className = "scent-verdict";
-    cardBody.textContent = "Add materials, top up alcohol if you want a spray, and hit Mix to judge how it actually smells.";
+    cardBody.textContent = "Add materials, top up alcohol if you want a spray, and hit Mix for an honest coach-style read on your blend.";
     cardFlags.textContent = "";
     state.lastReport = null;
     return;
@@ -749,14 +842,14 @@ function exportFormulaTxt() {
   if (!state.layers.length) return showToast("Nothing in beaker to save.", "warn");
   const total = getTotalGrams(), ratio = getExtractSolventStats(), ifra = evaluateIfra(), rep = buildHonestScentReport();
   const lines = [
-    "APOTHECARY LAB — FORMULA SHEET",
+    "APOTHECARY LAB PRO — FORMULA SHEET",
     `Date: ${new Date().toISOString()}`,
     `Total Weight: ${total.toFixed(2)}g`,
     `Classification: ${ratio.tier} (${ratio.extractPct.toFixed(1)}% Extract / ${ratio.solventPct.toFixed(1)}% Solvent)`,
     `Estimated Cost: $${getTotalCost().toFixed(2)}`,
     `IFRA Cat. 4 (Bench): ${ifra.violations.length ? "FAIL — " + ifra.violations.map(v => `${v.name} ${v.pct.toFixed(3)}%/${v.max}%`).join("; ") : "PASS"}`,
     `Honest Scent Readout (${rep.verdict}): ${rep.summary}`,
-    rep.flags.length ? `Overdose / Warnings: ${rep.flags.join(" ")}` : "",
+    rep.flags.length ? `Coaching Notes: ${rep.flags.join(" ")}` : "",
     "",
     "INGREDIENTS:"
   ].filter(Boolean);
