@@ -135,6 +135,14 @@
     pointer-events: none;
   }
 
+  .bench-row {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+    z-index: 4;
+  }
+
   .beaker-shadow { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); width: 150px; height: 18px; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.4) 58%, transparent 78%); filter: blur(2px); z-index: 2; pointer-events: none; }
 
   .pipette { position: absolute; top: -112px; left: 50%; transform: translateX(-50%); width: 20px; height: 108px; z-index: 12; pointer-events: none; transition: top 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
@@ -169,6 +177,42 @@
   .tick { display: flex; align-items: center; gap: 3px; font-family: sans-serif; font-size: 8px; color: rgba(255,255,255,0.52); text-shadow: 0 1px 2px rgba(0,0,0,0.9); }
   .tick::before { content: ""; width: 9px; height: 1px; background: rgba(255,255,255,0.48); }
   .beaker-gloss { position: absolute; top: 6px; bottom: 10px; left: 9px; width: 12px; border-radius: 10px; background: linear-gradient(90deg, rgba(255,255,255,0.32), transparent); z-index: 8; pointer-events: none; }
+
+  /* HARD-EDGED VERTICAL STACK BAR NEXT TO BEAKER */
+  .stack-meter {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-family: sans-serif;
+  }
+  .stack-label {
+    font-size: 0.56rem;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .stack-track {
+    position: relative;
+    width: 22px;
+    height: 146px;
+    border-radius: 5px;
+    border: 1px solid rgba(197, 159, 89, 0.5);
+    background: rgba(10, 7, 5, 0.9);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .stack-segment {
+    width: 100%;
+    flex: 0 0 auto;
+    border-top: 1px solid rgba(10, 7, 5, 0.85);
+  }
+  .stack-pct {
+    font-size: 0.62rem;
+    color: var(--brass-light);
+    font-weight: bold;
+  }
 
   .liquid { position: absolute; bottom: 0; left: 0; right: 0; height: 0%; transition: height 0.65s cubic-bezier(0.22, 1, 0.36, 1); border-radius: 0 0 15px 15px; overflow: hidden; }
   .liquid-layered, .liquid-blended { position: absolute; inset: 0; transition: opacity 1.45s cubic-bezier(0.25, 0.1, 0.25, 1); }
@@ -291,22 +335,29 @@
       <div class="stir-shaft"></div>
       <div class="stir-paddle"></div>
     </div>
-    <div class="beaker-wrap">
-      <div class="beaker-rim"></div>
-      <div class="beaker">
-        <div class="liquid" id="liquid">
-          <div class="liquid-layered" id="liquidLayered"></div>
-          <div class="liquid-blended" id="liquidBlended"></div>
-          <div class="vortex" id="vortex"></div>
-          <div class="ripple" id="ripple"></div>
+    <div class="bench-row">
+      <div class="beaker-wrap">
+        <div class="beaker-rim"></div>
+        <div class="beaker">
+          <div class="liquid" id="liquid">
+            <div class="liquid-layered" id="liquidLayered"></div>
+            <div class="liquid-blended" id="liquidBlended"></div>
+            <div class="vortex" id="vortex"></div>
+            <div class="ripple" id="ripple"></div>
+          </div>
+          <div class="beaker-gloss"></div>
+          <div class="beaker-ticks">
+            <div class="tick">100g</div>
+            <div class="tick">75</div>
+            <div class="tick">50</div>
+            <div class="tick">25</div>
+          </div>
         </div>
-        <div class="beaker-gloss"></div>
-        <div class="beaker-ticks">
-          <div class="tick">100g</div>
-          <div class="tick">75</div>
-          <div class="tick">50</div>
-          <div class="tick">25</div>
-        </div>
+      </div>
+      <div class="stack-meter" title="Hard-edged breakdown of each material in the beaker">
+        <div class="stack-label">Mix</div>
+        <div class="stack-track" id="stackTrack"></div>
+        <div class="stack-pct" id="stackPct">0%</div>
       </div>
     </div>
     <div class="beaker-shadow"></div>
@@ -365,17 +416,19 @@ const GROUP_CAPS = {
   rose_ketones: { label: "Rose Ketones Group", maxPct: 0.043 }
 };
 
+const PALETTE_OVERRIDE = [
+  "#38bdf8", "#f97316", "#22c55e", "#e879f9", "#facc15",
+  "#14b8a6", "#f43f5e", "#818cf8", "#a3e635", "#fb7185"
+];
+
 // [name, category, hex tint, pricePerGram, maxPctOrNull, groupKeyOrNull, overdosePctOrNull, overdoseNote]
 const RAW_DATA = [
-  // Rose Ketones (Group capped at 0.043% Cat. 4)
   ["Damascenone (Pure)", "Fruity", "#c75244", 6.80, null, "rose_ketones", 0.08, "jammy rose-plum nuke"],
   ["Damascenone 10%", "Fruity", "#c75244", 0.65, null, "rose_ketones", 0.8, "heavy stewed plum/rose"],
   ["Beta-Damascone", "Fruity", "#c94b3b", 1.40, null, "rose_ketones", 0.15, "loud baked apple-rose"],
   ["Alpha-Damascone", "Fruity", "#cf5d48", 0.95, null, "rose_ketones", 0.2, "over-fruity rose ketone"],
   ["Rose Oxide (High Cis)", "Fruity", "#d9887b", 1.85, null, null, 0.4, "screaming green metallic rose"],
   ["Beta-Damascenone", "Fruity", "#c74f3e", 2.10, null, "rose_ketones", 0.05, "nuclear blackberry-tobacco rose"],
-
-  // Terpenes & Terpene Isolates
   ["Lemon Terpenes", "Terpenes", "#f1ea9b", 0.14, 2.0, null, 8.0, "sharp floor-cleaner lemon"],
   ["Orange Terpenes", "Terpenes", "#e9a849", 0.11, null, null, 12.0, "sticky peel-solvent blast"],
   ["Pine Terpenes", "Terpenes", "#6c8c58", 0.16, null, null, 8.0, "turpentine-heavy conifer"],
@@ -405,8 +458,6 @@ const RAW_DATA = [
   ["Terpineol Alpha", "Terpenes", "#bde0be", 0.18, null, null, 12.0, "laundry lye-pine"],
   ["Terpinyl Acetate", "Terpenes", "#b3d6ba", 0.20, null, null, 10.0, "sweet herbal pine needle"],
   ["Linalyl Acetate", "Terpenes/Floral", "#e3eae3", 0.24, null, null, null, null],
-
-  // Florals & Alcohols / Muguet / Fresh
   ["Linalool", "Floral", "#e5e9e4", 0.14, null, null, 16.0, "airy lavender-coriander haze"],
   ["Dihydrolinalool", "Floral", "#e3eae6", 0.16, null, null, 18.0, "clean floral-citrus lift"],
   ["Tetrahydrolinalool", "Floral", "#e8ebe7", 0.18, null, null, 20.0, "smooth woody-lavender alcohol"],
@@ -465,8 +516,6 @@ const RAW_DATA = [
   ["Indole 10%", "Floral", "#8b4a2b", 0.32, null, null, 1.5, "mothball/animalic jasmine"],
   ["Methyl Anthranilate", "Floral", "#e8d6b5", 0.22, null, null, null, null],
   ["Cis-Jasmone", "Floral", "#d9b86c", 1.10, null, null, null, null],
-
-  // Earthy / Geosmin
   ["Geosmin (0.1% in EtOH)", "Earth", "#59634d", 0.90, null, null, 0.35, "straight wet-basement / beet-dirt overload"],
   ["Geosmin (Pure Trace)", "Earth", "#4c5442", 14.00, null, null, 0.04, "intense rain-mud overdose"],
   ["1-Octen-3-ol", "Earth", "#849e7b", 1.10, null, null, 0.5, "mushroom cave floor"],
@@ -478,8 +527,6 @@ const RAW_DATA = [
   ["Evernyl", "Earth", "#d6d9cf", 0.42, 0.10, null, null, null],
   ["Veramoss", "Earth", "#cfd5c8", 0.54, 0.10, null, null, null],
   ["Treemoss Abs", "Earth", "#384729", 1.45, 0.10, null, null, null],
-
-  // Woods & Resins & Captives
   ["Virginia Cedarwood", "Wood", "#8a5a32", 0.16, null, null, 28.0, "pencil-shavings dry-out"],
   ["Atlas Cedarwood", "Wood", "#966435", 0.20, null, null, null, null],
   ["Texas Cedarwood", "Wood", "#83542d", 0.15, null, null, null, null],
@@ -519,8 +566,6 @@ const RAW_DATA = [
   ["Benzoin Siam Resinoid", "Wood", "#7a3e1d", 0.48, null, null, null, null],
   ["Styrax Absolute", "Wood", "#3d2619", 0.90, 0.55, null, null, null],
   ["Peru Balsam", "Wood", "#4a2514", 0.66, 0.40, null, null, null],
-
-  // Musks & Amber
   ["Ambroxan", "Musk/Amber", "#e2e6e8", 0.75, null, null, null, null],
   ["Ambrofix", "Musk/Amber", "#dfe5e8", 0.86, null, null, null, null],
   ["Ambrox Super", "Musk/Amber", "#dfe4e7", 0.92, null, null, null, null],
@@ -538,8 +583,6 @@ const RAW_DATA = [
   ["Muscenone", "Musk/Amber", "#e8eaed", 1.15, null, null, null, null],
   ["Tonalid", "Musk/Amber", "#eaecee", 0.28, null, null, null, null],
   ["Celestolide", "Musk/Amber", "#e9eded", 0.36, null, null, null, null],
-
-  // Citrus & Aldehydes
   ["Bergamot (Bergapten-Free)", "Citrus", "#e7d97a", 0.42, 17.0, null, null, null],
   ["Bergamot Calabrian", "Citrus", "#e9dc7e", 0.48, 0.40, null, null, null],
   ["Lemon Cold-Pressed", "Citrus", "#f0e36d", 0.22, 2.0, null, 6.0, "sharp lemon rind"],
@@ -570,8 +613,6 @@ const RAW_DATA = [
   ["Aldehyde C-18 (Coconut)", "Fruity", "#ebe3d5", 0.24, null, null, 4.0, "heavy creamy coconut"],
   ["Triplal / Cyclal C", "Fresh", "#b9d4b0", 0.44, null, null, 1.5, "sharp green cut grass"],
   ["Ligustral / Vertocitral", "Fresh", "#b5d1ad", 0.38, null, null, 1.5, "sharp green leaf"],
-
-  // Solvent
   ["Perfumer's Alcohol (190°)", "Solvent", "#e8f1f5", 0.04, null, null, null, null]
 ];
 
@@ -665,37 +706,37 @@ function buildHonestScentReport() {
 
     if (n.includes("pinene") && (active >= 15 || (meta && meta.overdosePct != null && pct > meta.overdosePct))) {
       needsAdjustment = true;
-      flags.push(`Heads up on ${name} (${active.toFixed(1)}g): right now it's coming in like a fresh-cut Christmas tree hogging the living room. If you want the other notes to shine too, try dialing it back under ${meta && meta.overdosePct ? meta.overdosePct : 6}%—or cushion it with Hedione or soft musks.`);
+      flags.push(`Heads up on ${name} (${active.toFixed(1)}g): right now it's coming in like a fresh-cut Christmas tree hogging the living room. Try dialing it back under ${meta && meta.overdosePct ? meta.overdosePct : 6}% or cushioning it with Hedione.`);
     } else if (n.includes("geosmin") && (meta && meta.overdosePct != null && pct > meta.overdosePct)) {
       needsAdjustment = true;
-      flags.push(`Fun experiment with ${name}, though at ${pct.toFixed(2)}% it's leaning heavily into "freshly dug garden after a storm." A trace goes a long way here—try stepping it down to a 0.1% dilution so it reads like cool rain instead of straight soil.`);
+      flags.push(`Fun experiment with ${name}, though at ${pct.toFixed(2)}% it's leaning heavily into "freshly dug garden after a storm." A trace goes a long way here.`);
     } else if ((n.includes("damascenone") || n.includes("damascone") || n.includes("rose oxide")) && (meta && meta.overdosePct != null && pct > meta.overdosePct)) {
       needsAdjustment = true;
-      flags.push(`Bold move with ${name} (${pct.toFixed(2)}%)! It's like turning the jammy-fruit amplifier up to 11. Dropping it back a notch will let the floral heart breathe instead of taking over the room.`);
+      flags.push(`Bold move with ${name} (${pct.toFixed(2)}%)! Dropping it back a notch will let the floral heart breathe.`);
     } else if (n.includes("indole") && (meta && meta.overdosePct != null && pct > meta.overdosePct)) {
       needsAdjustment = true;
-      flags.push(`You've got serious presence from ${name} (${pct.toFixed(2)}%)—it's a little like a vintage jasmine bouquet right at peak bloom. Pulling it back slightly usually keeps the richness while making the blend easier to wear.`);
+      flags.push(`Serious presence from ${name} (${pct.toFixed(2)}%)—pulling it back slightly usually keeps the richness while making it easier to wear.`);
     } else if (active >= 25 && (!meta || meta.category !== "Solvent")) {
       needsAdjustment = true;
-      flags.push(`That's a hefty pour of ${name} (${active.toFixed(1)}g), so it's acting as the main star and pushing the supporting cast backstage. Totally fine if you're building a solo study—otherwise trim it down so your accents can come through.`);
+      flags.push(`Hefty pour of ${name} (${active.toFixed(1)}g)—it's acting as the main star and pushing accents backstage.`);
     } else if (meta && meta.overdosePct != null && pct > meta.overdosePct) {
       needsAdjustment = true;
-      flags.push(`Quick note: ${name} is sitting high at ${pct.toFixed(2)}%, which can tip it toward ${meta.overdoseNote}. You're close—backing it off a bit will smooth out the edges.`);
+      flags.push(`Quick note: ${name} is at ${pct.toFixed(2)}%, which can tip toward ${meta.overdoseNote}.`);
     }
   }
 
   const ifra = evaluateIfra();
   for (const v of ifra.violations) {
-    flags.push(`IFRA Cat. 4 check: ${v.name} is at ${v.pct.toFixed(3)}% (cap is ${v.max}%). Just lower the dose or dilute the batch to keep it skin-safe.`);
+    flags.push(`IFRA Cat. 4 check: ${v.name} is at ${v.pct.toFixed(3)}% (cap ${v.max}%).`);
   }
 
   const hasGeosmin = [...matActive.keys()].some(n => n.toLowerCase().includes("geosmin"));
   let summary = `Nice start—this reads like a ${ratio.tier} leaning ${facetText} (${ratio.extractPct.toFixed(1)}% active extract).`;
   if (hasGeosmin && !flags.some(f => f.toLowerCase().includes("geosmin"))) {
-    summary += " There's a subtle, cool damp-earth nuance tucked nicely underneath.";
+    summary += " Subtle cool damp-earth nuance underneath.";
   }
   if (!hasAlcohol && total >= 10) {
-    summary += " Right now it's undiluted, so it'll wear closer to a concentrated oil. Top up with Perfumer's Alcohol if you'd like to test it as a spray.";
+    summary += " Undiluted right now—top up with Perfumer's Alcohol to test as a spray.";
   }
 
   const verdict = ifra.violations.length ? "Adjust for IFRA" : needsAdjustment ? "Needs Tweaking" : "Well Balanced";
@@ -743,6 +784,21 @@ function renderRatio() {
   el("ratioSolventText").textContent = `Solvent: ${s.solventPct.toFixed(1)}% (${s.solventGrams.toFixed(2)}g)`;
 }
 
+function renderStackMeter(total) {
+  const track = el("stackTrack");
+  const pctLabel = el("stackPct");
+  pctLabel.textContent = `${Math.min(100, Math.round(total))}%`;
+  if (!total || !state.layers.length) {
+    track.innerHTML = "";
+    return;
+  }
+  track.innerHTML = state.layers.map((l, idx) => {
+    const heightPct = (l.amount / 100) * 100;
+    const color = PALETTE_OVERRIDE[idx % PALETTE_OVERRIDE.length];
+    return `<div class="stack-segment" style="height:${heightPct.toFixed(2)}%;background:${color};" title="${l.name}: ${l.amount.toFixed(2)}g (${((l.amount / total) * 100).toFixed(1)}%)"></div>`;
+  }).join("");
+}
+
 function renderChips() {
   el("chipBar").innerHTML = CATEGORIES.map(c => `<button class="chip ${state.category === c ? "active" : ""}" data-cat="${c}">${c}</button>`).join("");
   el("chipBar").querySelectorAll(".chip").forEach(b => b.onclick = () => { state.category = b.dataset.cat; renderChips(); renderCatalog(); });
@@ -772,6 +828,7 @@ function updateBeaker() {
   el("statVol").textContent = `${total.toFixed(2)}g`;
   el("statCost").textContent = `$${getTotalCost().toFixed(2)}`;
   liq.style.height = `${Math.min(100, total)}%`;
+  renderStackMeter(total);
   if (!total) { layered.style.background = "transparent"; blended.style.background = "transparent"; liq.classList.remove("is-mixed"); renderRatio(); renderIfra(); renderScentCard(); return; }
   let cursor = 0;
   const stops = state.layers.map((l, idx) => {
@@ -795,7 +852,8 @@ function renderLedger() {
   const total = getTotalGrams(), { flaggedNames, flaggedGroups } = evaluateIfra();
   body.innerHTML = state.layers.map((l, idx) => {
     const bad = flaggedNames.has(l.name) || (l.groupKey && flaggedGroups.has(l.groupKey));
-    return `<div class="ledger-row"><div><div><span class="swatch" style="background:${l.tint}"></span> ${l.name} ${bad ? `<span class="badge-fail">[IFRA!]</span>` : ""}</div><div class="ledger-sub">${l.amount.toFixed(2)}g (${((l.amount / total) * 100).toFixed(1)}%) · ${l.dilution}% dil</div></div><div>$${l.cost.toFixed(2)}</div><button class="remove-btn" data-idx="${idx}">×</button></div>`;
+    const barColor = PALETTE_OVERRIDE[idx % PALETTE_OVERRIDE.length];
+    return `<div class="ledger-row"><div><span class="swatch" style="background:${barColor}"></span> ${l.name} ${bad ? `<span class="badge-fail">[IFRA!]</span>` : ""}</div><div class="ledger-sub">${l.amount.toFixed(2)}g (${((l.amount / total) * 100).toFixed(1)}%) · ${l.dilution}% dil</div></div><div>$${l.cost.toFixed(2)}</div><button class="remove-btn" data-idx="${idx}">×</button></div>`;
   }).join("");
   body.querySelectorAll(".remove-btn").forEach(b => b.onclick = () => { state.layers.splice(Number(b.dataset.idx), 1); updateBeaker(); renderLedger(); });
 }
